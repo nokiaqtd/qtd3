@@ -1288,13 +1288,8 @@
             map.setZoom(s.zoom); zoomSlider.value = s.zoom;
           }
 
-          // panel collapsed state — calling setPanelCollapsed is fine because requestSaveUI is suppressed
-          if (typeof s.panelCollapsed !== 'undefined') {
-            setPanelCollapsed(!!s.panelCollapsed);
-          } else {
-            if (window.matchMedia('(max-width:640px)').matches) toggleBtn.style.display = 'flex';
-            else toggleBtn.style.display = 'none';
-          }
+          // Force panel collapsed on load, ignoring saved state
+          setPanelCollapsed(true);
 
         } catch (e) {
           console.warn('applySavedUI failed', e);
