@@ -2402,33 +2402,32 @@
             mapNode.dataset.lastAttached = Date.now();
 
 
-            // helper to safely attempt postMessage
-            function tryPostMessageOnce() {
-              try {
-                if (mapNode.contentWindow && typeof mapNode.contentWindow.postMessage === 'function') {
-                  //mapNode.contentWindow.postMessage({ type: 'setSite', siteid: rawSiteid }, '*');
-                  console.log('test postmessage site=' + rawSiteid);
-                  mapNode.contentWindow.postMessage({ type: 'search', text: rawSiteid }, '*');
-                  mapNode.dataset.lastSite = rawSiteid || '';
-                  return true;
-                }
-              } catch (err) {
-                console.warn('postMessage attempt failed', err);
-              }
-              return false;
+            // Safely dispatch the search message
+            var searchMsg = { type: 'search', text: rawSiteid };
+            
+            // 1. If map is already marked ready, send instantly. Otherwise, utilize existing queue.
+            if (window._btsMapReady) {
+                mapNode.contentWindow.postMessage(searchMsg, '*');
+            } else {
+                window._btsMapPending.push(searchMsg);
             }
+            
+            // 2. Bulletproof fallback for map3a: 
+            // Because client-side aggregation takes a moment, the map might be 'ready' 
+            // but the data isn't rendered yet. We retry the search every 500ms for 2.5 seconds.
+            var searchAttempts = 0;
+            var searchInterval = setInterval(function() {
+                searchAttempts++;
+                if (searchAttempts > 5) {
+                    clearInterval(searchInterval);
+                } else {
+                    try {
+                        mapNode.contentWindow.postMessage(searchMsg, '*');
+                    } catch(e) {}
+                }
+            }, 500);
 
-            // console.log('test start site='+rawSiteid);
-
-            //   try {
-            //     mapNode.contentWindow.sitesearch(rawSiteid);
-            //     console.log('search cara 1');
-            //   } catch (err) {
-            //     mapNode.contentWindow.postMessage({ type: 'search', text: rawSiteid }, '*');
-            //     console.log('search cara 2');
-            //   }
-
-            // console.log('test end');
+            mapNode.dataset.lastSite = rawSiteid || '';
 
 
 
