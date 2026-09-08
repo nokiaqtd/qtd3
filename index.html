@@ -928,8 +928,7 @@
           <div class="frame-container" id="upperdiv">
             <div class="subtitle open-sans-thin">Search</div>
             <div class="search-container" id="searchContainer">
-              <input type="text" id="searchInput" class="search-input" value="Site ID" onclick="clearValue()"
-                onblur="resetValue()">
+              <input type="text" id="searchInput" class="search-input" value="Site ID" placeholder="Site ID" aria-label="Site ID" onclick="clearValue()" onblur="resetValue()">                
               <button onclick="searchSite()" class="search-button">Search</button>
             </div>
             <div>
@@ -1104,7 +1103,7 @@
       iframe.style.height = '100%';
       iframe.style.border = '0';
       // load base map once (do not change src later)
-      iframe.src = 'https://map3a.pages.dev/';
+      iframe.src = 'index2.html';
       // optional ready flag
       iframe.addEventListener('load', function () {
         iframe.dataset.ready = '1';
@@ -2402,57 +2401,8 @@
             mapNode.dataset.lastAttached = Date.now();
 
 
-            // helper to safely attempt postMessage
-            function tryPostMessageOnce() {
-              try {
-                if (mapNode.contentWindow && typeof mapNode.contentWindow.postMessage === 'function') {
-                  //mapNode.contentWindow.postMessage({ type: 'setSite', siteid: rawSiteid }, '*');
-                  console.log('test postmessage site=' + rawSiteid);
-                  mapNode.contentWindow.postMessage({ type: 'search', text: rawSiteid }, '*');
-                  mapNode.dataset.lastSite = rawSiteid || '';
-                  return true;
-                }
-              } catch (err) {
-                console.warn('postMessage attempt failed', err);
-              }
-              return false;
-            }
-
-            // console.log('test start site='+rawSiteid);
-
-            //   try {
-            //     mapNode.contentWindow.sitesearch(rawSiteid);
-            //     console.log('search cara 1');
-            //   } catch (err) {
-            //     mapNode.contentWindow.postMessage({ type: 'search', text: rawSiteid }, '*');
-            //     console.log('search cara 2');
-            //   }
-
-            // console.log('test end');
-
-
-
-            // If postMessage didn't succeed immediately, wait for the persistent iframe's load and try again.
-            // IMPORTANT: do NOT change mapNode.src or create a short-lived iframe — that causes reloads.
-            if (!tryPostMessageOnce()) {
-              var onLoad = function () {
-                tryPostMessageOnce();
-                mapNode.removeEventListener('load', onLoad);
-              };
-              mapNode.addEventListener('load', onLoad);
-            }
-
-
-
-            // If postMessage didn't succeed immediately, wait for the persistent iframe's load and try again.
-            // IMPORTANT: do NOT change mapNode.src or create a short-lived iframe — that causes reloads.
-            if (!tryPostMessageOnce()) {
-              var onLoad = function () {
-                tryPostMessageOnce();
-                mapNode.removeEventListener('load', onLoad);
-              };
-              mapNode.addEventListener('load', onLoad);
-            }
+            // Update src directly to center map via URL parameter
+            mapNode.src = 'index2.html?search=' + rawSiteid;
             // (no else branch creating a new iframe here — we must always reuse persistentMapFrame)
 
           } else {
@@ -2469,7 +2419,7 @@
               persistent.style.height = '100%';
               persistent.allow = 'clipboard-write; clipboard-read; geolocation; microphone; camera; accelerometer; gyroscope; autoplay';
               // load base map once (no site param) — created only once
-              persistent.src = 'https://map3a.pages.dev/';
+              persistent.src = 'index2.html';
               persistent.addEventListener('load', function () { persistent.dataset.ready = '1'; }, { once: true });
               (document.body || document.documentElement).appendChild(persistent);
             }
