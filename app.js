@@ -80,11 +80,16 @@
 
 
     (function(){
-      const KEY = 'lastDataFetch_v1';
-      const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+      const SYNC_KEY = 'lastDataFetch_v1_30d';
+      const SYNC_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
+      const forceSync = new URLSearchParams(location.search).get('sync') === '1';
       const now = Date.now();
-      const prevTs = parseInt(localStorage.getItem(KEY), 10) || 0;
-      const shouldFetch = !prevTs || (now - prevTs) > TWELVE_HOURS_MS;
+      const prevTs = parseInt(localStorage.getItem(SYNC_KEY), 10) || 0;
+      const isDbEmpty = !(await hasLocalSiteData()); // wire to your existing DB count/check
+      const shouldFetch = forceSync || isDbEmpty || !prevTs || (now - prevTs) > SYNC_INTERVAL_MS;
+      if (shouldFetch) {
+        localStorage.setItem(SYNC_KEY, String(now));
+      }
       const badge = document.getElementById('perfBadge');
 
       function saveNow() {
