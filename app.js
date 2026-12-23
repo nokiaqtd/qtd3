@@ -738,7 +738,6 @@
           drawAllSectors();
 
           sr.style.display = 'none';
-          setPanelCollapsed(false);
           return;
         }
 
@@ -1292,8 +1291,10 @@
             map.setZoom(s.zoom); zoomSlider.value = s.zoom;
           }
 
-          // Force panel collapsed on load, ignoring saved state
+          // Force panel collapsed on load without animating
+          controlPanel.classList.add('no-anim');
           setPanelCollapsed(true);
+          requestAnimationFrame(() => requestAnimationFrame(() => controlPanel.classList.remove('no-anim')));
 
         } catch (e) {
           console.warn('applySavedUI failed', e);
